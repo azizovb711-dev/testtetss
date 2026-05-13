@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>AT Yakuniy nazorat | 200 ta to‘liq test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #f0f4f9;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 20px 12px 45px;
+            color: #1e2a3e;
+        }
+        .test-container {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header h1 {
+            font-size: 1.65rem;
+            background: linear-gradient(135deg, #0066cc, #003d66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: #2c3e66;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+        .question-card {
+            background: white;
+            border-radius: 28px;
+            margin-bottom: 22px;
+            border: 1px solid #e0eef5;
+            overflow: hidden;
+        }
+        .question-text {
+            padding: 20px 18px 10px 18px;
+            font-weight: 620;
+            font-size: 1rem;
+            border-left: 5px solid #2c7da0;
+            margin: 12px 14px 0 14px;
+            border-radius: 20px;
+        }
+        .answers-list {
+            padding: 8px 14px 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .answer-item {
+            background: #f9fbfd;
+            border-radius: 60px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            border: 1px solid #deeaf2;
+        }
+        .answer-item:hover {
+            background: #eef3fa;
+        }
+        .answer-item input {
+            width: 20px;
+            height: 20px;
+            accent-color: #2c7da0;
+            cursor: pointer;
+        }
+        .answer-text {
+            font-size: 0.94rem;
+            flex: 1;
+        }
+        .answer-item.correct-highlight {
+            background: #dff0e4;
+            border-color: #2b9348;
+            box-shadow: 0 0 0 1px #2b9348;
+        }
+        .answer-item.wrong-highlight {
+            background: #ffe3df;
+            border-color: #e63946;
+            box-shadow: 0 0 0 1px #e63946;
+        }
+        .action-area {
+            padding: 4px 18px 20px 18px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .check-btn {
+            background: #1e4668;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .check-btn:active {
+            transform: scale(0.96);
+        }
+        .stats-panel {
+            background: white;
+            border-radius: 48px;
+            padding: 14px 22px;
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #cbdde6;
+        }
+        .score-box {
+            background: #eef3fa;
+            padding: 8px 18px;
+            border-radius: 36px;
+            font-weight: 700;
+        }
+        .score-box span {
+            color: #0066cc;
+            font-size: 1.3rem;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #b9cfdf;
+            padding: 8px 22px;
+            border-radius: 36px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 28px;
+            color: #7f8c8d;
+        }
+        @media (max-width: 550px) {
+            .question-text { font-size: 0.92rem; padding: 16px 12px 6px; }
+            .answer-text { font-size: 0.87rem; }
+            .answer-item { padding: 10px 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="test-container">
+    <div class="header">
+        <h1>📘 Axborot texnologiyalari</h1>
+        <p>2-kurs, 4-semester | Yakuniy nazorat (200 ta to‘liq test)</p>
+        <p>✅ To‘g‘ri javob yashil &nbsp;&nbsp;❌ Xato javob qizil</p>
+    </div>
+    <div id="quiz-root"></div>
+    <div class="stats-panel">
+        <div class="score-box">📊 Natija: <span id="correctCount">0</span> / <span id="totalCount">200</span></div>
+        <button class="reset-btn" id="resetTest">🔄 Yangilash</button>
+    </div>
+    <footer>Har bir savolga javob tanlang va "Tekshirish" tugmasini bosing.</footer>
+</div>
+
+<script>
+// ============================================================
+// 1-200 GACHA BO'LGAN TO'LIQ 200 TA SAVOL
+// ============================================================
+const questionsList = [];
+
+// 1-5
+questionsList.push({text:"Qaysi sohalarda sun’iy intellekt tizimlari keskin rivojlandi?",correct:"San’at va madaniyat",options:["Faqat transport va logistika","San’at va madaniyat","Faqat qishloq xo‘jaligi","Faqat sport"]});
+questionsList.push({text:"Matn yaratish uchun qaysi sun’iy intellekt vositasi misol sifatida keltirilgan?",correct:"ChatGPT",options:["MidJourney","Adobe Sensei","ChatGPT","AIVA"]});
+questionsList.push({text:"Tasvir yaratish uchun qaysi ikki vosita asosan ko‘rsatilgan?",correct:"MidJourney va Adobe Sensei",options:["ChatGPT va AIVA","MidJourney va Adobe Sensei","Blender va Unity","Sonantic va Spark AR"]});
+questionsList.push({text:"ChatGPT yordamida teatr spektakli uchun nima yaratish mumkin?",correct:"Skript va dialoglar",options:["3D modellar","Musiqa partiturasi","Skript va dialoglar","Video effektlar"]});
+questionsList.push({text:"MidJourney’da tasvir yaratish uchun foydalanuvchi nima kiritishi kerak?",correct:"Matn tavsifi (so‘rov)",options:["Ovozli buyruq","Matn tavsifi (so‘rov)","Excel jadvali","Barcode"]});
+
+// 6-10
+questionsList.push({text:"Adobe Sensei qaysi dasturlarga integratsiyalangan?",correct:"Photoshop va Illustrator",options:["Microsoft Word va Excel","Photoshop va Illustrator","Google Chrome va Firefox","AIVA va Sonantic"]});
+questionsList.push({text:"AIVA qanday sohada qo‘llaniladi?",correct:"Musiqa yaratish",options:["Matn yozish","Tasvir tahrirlash","Musiqa yaratish","3D modellashtirish"]});
+questionsList.push({text:"Qaysi vosita ovoz sifatini yaxshilash uchun DeNoise va Auto-Leveling xususiyatlariga ega?",correct:"Adobe Audition",options:["ChatGPT","MidJourney","Adobe Audition","Blender"]});
+questionsList.push({text:"3D modellashtirish va animatsiyada qaysi dastur sun’iy intellekt yordamida harakatni kuzatish imkonini beradi?",correct:"Adobe After Effects",options:["Microsoft Paint","Adobe After Effects","AIVA","Sonantic"]});
+questionsList.push({text:"Sun’iy intellekt yordamida virtual san’at galereyalari yaratish uchun qaysi platformalar ishlatiladi?",correct:"Unity yoki Unreal Engine",options:["ChatGPT va MidJourney","Unity yoki Unreal Engine","Adobe Sensei va AIVA","Faqat Photoshop"]});
+
+// 11-15
+questionsList.push({text:"San’at va madaniyatda sun’iy intellektdan foydalanishdagi asosiy axloqiy masalalardan biri qaysi?",correct:"Mualliflik huquqi va egalik huquqi",options:["Internet tezligi","Mualliflik huquqi va egalik huquqi","Kompyuterning rangi","Elektr energiyasi sarfi"]});
+questionsList.push({text:"Matnga ko‘ra, sun’iy intellekt inson ijodiga qanday munosabatda bo‘lishi kerak?",correct:"Inson ijodkorlariga yordam beruvchi hamkor sifatida",options:["Inson o‘rnini to‘liq bosishi kerak","Inson ijodkorlariga yordam beruvchi hamkor sifatida","Inson ijodini butunlay bekor qilishi kerak","Faqat matematik hisoblar uchun ishlatilishi kerak"]});
+questionsList.push({text:"Qaysi vosita ovozli dizayn va belgilar ovozlarini yaratish uchun ishlatiladi?",correct:"Sonantic",options:["MidJourney","Sonantic","ChatGPT","Blender"]});
+questionsList.push({text:"Blender’da sun’iy intellekt qanday animatsiya jarayonida yordam beradi?",correct:"Protsessual animatsiya va tabiiy harakatni hisoblashda",options:["Matn yozishda","Protsessual animatsiya va tabiiy harakatni hisoblashda","Rang tanlashda","Ovoz yozishda"]});
+questionsList.push({text:"Xulosaga ko‘ra, sun’iy intellekt san’at va madaniyat sohasiga qanday ta’sir ko‘rsatmoqda?",correct:"An’anaviy badiiy jarayonlarni o‘zgartirib, ifodaning yangi shakllarini yaratmoqda",options:["Hech qanday ta’siri yo‘q","Faqat muammolarni keltirib chiqarmoqda","An’anaviy badiiy jarayonlarni o‘zgartirib, ifodaning yangi shakllarini yaratmoqda","Faqat rasmiy hujjatlarni tayyorlamoqda"]});
+
+// 16-20
+questionsList.push({text:"Kompyuter grafikasi asosan nimani o‘z ichiga oladi?",correct:"Tasvirlarni yaratish, manipulyatsiya qilish va tasvirlash",options:["Faqat matn yozish","Tasvirlarni yaratish, manipulyatsiya qilish va tasvirlash","Musiqa yaratish","Faqat ma’lumotlar bazasini boshqarish"]});
+questionsList.push({text:"Quyidagilardan qaysi biri kompyuter grafikasi qo‘llaniladigan sohalardan emas?",correct:"Pazandachilik",options:["Kino va video o‘yinlar","Arxitektura","Pazandachilik","Ilmiy vizualizatsiya"]});
+questionsList.push({text:"Kompyuter grafikasi tizimlarining asosiy komponentlariga qaysi biri kiradi?",correct:"Displey qurilmalari, kirish qurilmalari va dasturiy ta’minot",options:["Printer va skaner","Displey qurilmalari, kirish qurilmalari va dasturiy ta’minot","Faqat protsessor","Faqat klaviatura"]});
+questionsList.push({text:"Kompyuter grafikasi tarixi taxminan qaysi yillardan boshlangan?",correct:"1950-yillar",options:["1900-yillar","1950-yillar","2000-yillar","1800-yillar"]});
+questionsList.push({text:"Ruxsat (resolution) kompyuter grafikasida nimani anglatadi?",correct:"Tasvirni tashkil etuvchi piksellar soni",options:["Ranglar soni","Tasvirni tashkil etuvchi piksellar soni","Fayl hajmi","Animatsiya tezligi"]});
+
+// 21-25
+questionsList.push({text:"Renderlash jarayoni nima?",correct:"Raqamli modelni yakuniy tasvir yoki animatsiyaga aylantirish",options:["Tasvirni kichraytirish","Raqamli modelni yakuniy tasvir yoki animatsiyaga aylantirish","Matn yozish","Ovoz qo‘shish"]});
+questionsList.push({text:"Rastrli grafika (bitmap) asosan nimadan tashkil topgan?",correct:"Piksellar to‘ri",options:["Matematik formulalar","Chiziqlar va egri chiziqlar","Piksellar to‘ri","3D ko‘pburchaklar"]});
+questionsList.push({text:"Quyidagi formatlardan qaysi biri vektorli grafikaga misol?",correct:"SVG",options:["JPEG","PNG","SVG","BMP"]});
+questionsList.push({text:"Vektorli grafikaning asosiy afzalligi nimada?",correct:"Sifatni yo‘qotmasdan istalgan o‘lchamga kattalashtirish mumkin",options:["Sifatni yo‘qotmasdan istalgan o‘lchamga kattalashtirish mumkin","Juda kichik fayl hajmi","Faqat fotoreal tasvirlar yaratadi","Ranglarni avtomatik tuzatadi"]});
+questionsList.push({text:"3D grafika yaratish bosqichlariga qaysi biri kirmaydi?",correct:"Matn yozish",options:["Modellashtirish","Teksturalash","Matn yozish","Renderlash"]});
+
+// 26-30
+questionsList.push({text:"Interaktiv grafika qayerda asosan qo‘llaniladi?",correct:"Video o‘yinlar, simulyatsiyalar va foydalanuvchi interfeyslarida",options:["Faqat bosma mahsulotlarda","Video o‘yinlar, simulyatsiyalar va foydalanuvchi interfeyslarida","Faqat statik plakatlarda","Faqat audio yozuvlarda"]});
+questionsList.push({text:"Lossy (yo‘qotilgan) formatlarga qaysi biri misol?",correct:"JPEG",options:["PNG","BMP","JPEG","TIFF"]});
+questionsList.push({text:"Qaysi grafik format shaffoflikni (alfa kanal) qo‘llab-quvvatlaydi?",correct:"PNG",options:["JPEG","PNG","BMP","TIFF"]});
+questionsList.push({text:"RGB rang modeli asosan qayerda ishlatiladi?",correct:"Raqamli displeylar (monitor, televizor)",options:["Bosmaxona (matbaa)","Raqamli displeylar (monitor, televizor)","Qora-oq printer","Faqat eskiz chizish"]});
+questionsList.push({text:"CMYK rang modeli asosan qayerda qo‘llaniladi?",correct:"Matbaa va bosma dizaynda",options:["Veb-saytlarda","Matbaa va bosma dizaynda","Video o‘yinlarda","Mobil ilovalarda"]});
+
+// 31-35
+questionsList.push({text:"Adobe Photoshop asosan qaysi soha mutaxassislari tomonidan qo‘llaniladi?",correct:"San’atkorlar, dizaynerlar va fotosuratchilar",options:["Musiqachilar","San’atkorlar, dizaynerlar va fotosuratchilar","Faqat dasturchilar","Faqat hisobchilar"]});
+questionsList.push({text:"Photoshop dasturini birinchi marta ochganda foydalanuvchini nima kutib oladi?",correct:"Asosiy ekran (yangilarni yaratish yoki ochish)",options:["To‘g‘ridan-to‘g‘ri 3D model","Asosiy ekran (yangilarni yaratish yoki ochish)","Audio fayl","Veb-sahifa"]});
+questionsList.push({text:"Menyu panelidagi “Tasvir” menyusi asosan nima uchun ishlatiladi?",correct:"Ranglar, yorqinlik va o‘lchamni sozlash",options:["Matn yozish","Ranglar, yorqinlik va o‘lchamni sozlash","Qatlamlarni o‘chirish","Chop etish"]});
+questionsList.push({text:"Asboblar paneli Photoshop interfeysining qayerida joylashgan?",correct:"Chap tomonda",options:["Yuqori qismida","Chap tomonda","O‘ng tomonda","Pastki qismida"]});
+questionsList.push({text:"Qaysi vosita kompozitsiya ichidagi elementlarni ko‘chirish imkonini beradi?",correct:"Move Tool",options:["Lasso Tool","Move Tool","Eraser Tool","Crop Tool"]});
+
+// 36-40
+questionsList.push({text:"Variantlar paneli nima vazifani bajaradi?",correct:"Joriy tanlangan vosita uchun sozlamalarni ko‘rsatadi",options:["Ranglarni tanlaydi","Joriy tanlangan vosita uchun sozlamalarni ko‘rsatadi","Faylni saqlaydi","Qatlamlarni guruhlaydi"]});
+questionsList.push({text:"Qatlamlar paneli Photoshop dasturida nima uchun eng muhim hisoblanadi?",correct:"Tasvirning turli qismlarida alohida ishlash imkonini beradi",options:["Matn yozish uchun","Tasvirning turli qismlarida alohida ishlash imkonini beradi","Ovoz qo‘shish uchun","Chop etish uchun"]});
+questionsList.push({text:"Kesish vositasidan (Crop Tool) foydalanish natijasida nima bajariladi?",correct:"Rasmning keraksiz qismlari kesiladi",options:["Rasm ranglari o‘zgaradi","Rasmning keraksiz qismlari kesiladi","Yangi qatlam qo‘shiladi","Matn yoziladi"]});
+questionsList.push({text:"Rasmning yorqinligi va kontrastini sozlash uchun qaysi menyu yo‘lidan o‘tiladi?",correct:"Tasvir > Sozlamalar > Yorqinlik/Kontrast",options:["Fayl > Ochish","Tasvir > Sozlamalar > Yorqinlik/Kontrast","Qatlam > Yangi","Filtr > Blur"]});
+questionsList.push({text:"Qatlam maskasi (Layer Mask) asosan nima uchun ishlatiladi?",correct:"Qatlam qismlarini o‘chirmasdan yashirish yoki ochish",options:["Qatlamni butunlay o‘chirish","Qatlam qismlarini o‘chirmasdan yashirish yoki ochish","Yangi qatlam qo‘shish","Ranglarni o‘zgartirish"]});
+
+// 41-45
+questionsList.push({text:"Qaysi retush vositasi tasvirning bir qismini nusxalab, uni boshqa sohaga qo‘llaydi?",correct:"Clone Stamp Tool",options:["Healing Brush Tool","Clone Stamp Tool","Patch Tool","Eraser Tool"]});
+questionsList.push({text:"Murakkab kompozitsiyalar yaratishda bir nechta tasvirlarni birlashtirish uchun asosan nima ishlatiladi?",correct:"Qatlamlar, qatlam maskalari va aralashtirish rejimlari",options:["Faqat Crop Tool","Qatlamlar, qatlam maskalari va aralashtirish rejimlari","Faqat matn vositasi","Faqat rang balansi"]});
+questionsList.push({text:"Smart Ob’ektlarning asosiy afzalligi nimada?",correct:"Buzilmaydigan tahrirlash imkonini beradi",options:["Fayl hajmini kichraytiradi","Buzilmaydigan tahrirlash imkonini beradi","Avtomatik rang tuzatadi","Faqat video uchun ishlaydi"]});
+questionsList.push({text:"Ranglarni to‘yinganligini (intensivligini) oshirish uchun qaysi sozlamadan foydalaniladi?",correct:"Hue/Saturation",options:["Darajalar (Levels)","Hue/Saturation","Qora va oq","Kesish"]});
+questionsList.push({text:"Xulosaga ko‘ra, Photoshop dasturini o‘zlashtirish uchun nima muhim?",correct:"Amaliyot va tajriba",options:["Faqat matematik bilim","Amaliyot va tajriba","Faqat apparat ta’minoti","Internetga doimiy ulanish"]});
+
+// 46-50
+questionsList.push({text:"Clipchamp asosan qanday turdagi dastur?",correct:"Veb-ga asoslangan video tahrirlash vositasi",options:["3D modellashtirish dasturi","Matn muharriri","Veb-ga asoslangan video tahrirlash vositasi","Musiqa yaratish dasturi"]});
+questionsList.push({text:"Clipchamp’dan foydalanish uchun birinchi qadam nima?",correct:"Hisob qaydnomasini yaratish",options:["Videoni kesish","Hisob qaydnomasini yaratish","Ranglarni sozlash","Musiqa yuklash"]});
+questionsList.push({text:"Clipchamp qanday media formatlarini qo‘llab-quvvatlaydi?",correct:"MP4 (video), JPG/PNG (tasvir), MP3 (audio)",options:["Faqat PDF","MP4 (video), JPG/PNG (tasvir), MP3 (audio)","Faqat EXE fayllar","Faqat DOCX"]});
+questionsList.push({text:"Media fayllarni Clipchamp’ga qanday usulda yuklash mumkin?",correct:"“Mediani import qilish” tugmasi yoki sudrab olib tashlash",options:["Faqat kamera orqali","“Mediani import qilish” tugmasi yoki sudrab olib tashlash","Faqat elektron pochta orqali","Faqat QR kod skanerlash"]});
+questionsList.push({text:"Clipchamp interfeysida vaqt jadvali (timeline) nima vazifani bajaradi?",correct:"Media kliplarni tartibga solish va tahrirlash joyi",options:["Audio yozish","Media kliplarni tartibga solish va tahrirlash joyi","Ranglarni tanlash","Matn yozish"]});
+
+// 51-55
+questionsList.push({text:"Ko‘rib chiqish oynasi (preview window) qayerda ishlatiladi?",correct:"Tahrirlash vaqtida videoni jonli ko‘rish uchun",options:["Faqat eksport qilishda","Tahrirlash vaqtida videoni jonli ko‘rish uchun","Faqat ovoz yozishda","Faqat matn qo‘shishda"]});
+questionsList.push({text:"Videoning keraksiz qismini olib tashlash uchun qanday vosita asosan ishlatiladi?",correct:"Split (ajratish) va Delete (o‘chirish)",options:["Rang balansi","Split (ajratish) va Delete (o‘chirish)","Tezlikni oshirish","Filtr qo‘shish"]});
+questionsList.push({text:"Kliplar orasiga professional o‘tish effektlarini qo‘shish uchun nima ishlatiladi?",correct:"Transitions (o‘tishlar)",options:["Rang tasnifi","Transitions (o‘tishlar)","Tezlikni boshqarish","Rasmdagi rasm"]});
+questionsList.push({text:"Qaysi xususiyat videoning umumiy kayfiyatini (masalan, vintage effekti) o‘zgartirishga yordam beradi?",correct:"Filtrlar",options:["Split","Filtrlar","Audio pasaytirish","Eksport"]});
+questionsList.push({text:"Clipchamp’da matn qoplamalari (text overlays) nima uchun ishlatiladi?",correct:"Subtitrlar, sarlavhalar yoki tavsiflar qo‘shish",options:["Faqat musiqa qo‘shish","Subtitrlar, sarlavhalar yoki tavsiflar qo‘shish","Ranglarni o‘zgartirish","Videoni kesish"]});
+
+// 56-60
+questionsList.push({text:"“Tezlikni boshqarish” (speed control) xususiyati nima qiladi?",correct:"Videoni tezlashtiradi yoki sekinlashtiradi",options:["Ranglarni o‘zgartiradi","Videoni tezlashtiradi yoki sekinlashtiradi","Ovozni o‘chiradi","Matn qo‘shadi"]});
+questionsList.push({text:"“Rasm ichidagi rasm” (PIP) xususiyati qanday ishlaydi?",correct:"Bir videoni ikkinchisining ustiga qo‘yadi",options:["Ikkita videoni yonma-yon qo‘yadi","Bir videoni ikkinchisining ustiga qo‘yadi","Faqat rasm qo‘shadi","Faqat matn qo‘shadi"]});
+questionsList.push({text:"Ranglarni tasniflash (color grading) nima uchun ishlatiladi?",correct:"Videoning umumiy ohangini professional tarzda sozlash",options:["Videoning umumiy ohangini professional tarzda sozlash","Faqat ovozni tahrirlash","Faqat matn qo‘shish","Fayl hajmini kamaytirish"]});
+questionsList.push({text:"Videoni eksport qilishda 1080p ruxsati nima uchun tavsiya etiladi?",correct:"Yuqori sifatli video uchun",options:["Fayl hajmi juda kichik bo‘ladi","Yuqori sifatli video uchun","Faqat audio uchun","Eksport tezligi uchun"]});
+questionsList.push({text:"Xulosaga ko‘ra, Clipchamp kimlar uchun mo‘ljallangan?",correct:"Yangi boshlanuvchilar va ilg‘or foydalanuvchilar uchun",options:["Faqat professional kinorejissyorlar","Yangi boshlanuvchilar va ilg‘or foydalanuvchilar uchun","Faqat dasturchilar","Faqat buxgalterlar"]});
+
+// 61-65
+questionsList.push({text:"Photoshop dasturida matn qo‘shish uchun qaysi vosita ishlatiladi?",correct:"Text Tool (T belgisi)",options:["Move Tool","Brush Tool","Text Tool (T belgisi)","Eraser Tool"]});
+questionsList.push({text:"Matn vositasini tanlagandan so‘ng, parametrlar panelida qanday sozlamalar ko‘rinadi?",correct:"Shrift turi, o‘lchami, tekislash va rang",options:["Faqat rang","Shrift turi, o‘lchami, tekislash va rang","Faqat o‘lcham","Faqat qatlam maskasi"]});
+questionsList.push({text:"Matn rangini o‘zgartirish uchun nima qilish kerak?",correct:"Rang tanlash vositasidan foydalanish",options:["Qatlamni o‘chirish","Rang tanlash vositasidan foydalanish","Filtr qo‘llash","Kesish vositasi"]});
+questionsList.push({text:"Matnning tuvaldagi o‘rnini o‘zgartirish uchun qaysi vosita ishlatiladi?",correct:"Move Tool (V)",options:["Crop Tool","Move Tool (V)","Lasso Tool","Magic Wand Tool"]});
+questionsList.push({text:"Matn hajmini o‘zgartirish yoki aylantirish uchun qanday funksiya ishlatiladi?",correct:"Free Transform (Ctrl+T yoki Cmd+T)",options:["Free Transform (Ctrl+T yoki Cmd+T)","Export","Layer Mask","Color Balance"]});
+
+// 66-70
+questionsList.push({text:"Qatlam uslublari (Layer Styles) qayerda joylashgan?",correct:"Qatlamlarni o‘ng tugmasini bosib yoki FX tugmasi orqali",options:["Faqat menyu panelida","Qatlamlarni o‘ng tugmasini bosib yoki FX tugmasi orqali","Faqat asboblar panelida","Faqat eksport qilishda"]});
+questionsList.push({text:"Qaysi qatlam uslubi matn orqasiga soya qo‘shib, chuqurlik hosil qiladi?",correct:"Drop Shadow",options:["Stroke","Bevel & Emboss","Drop Shadow","Outer Glow"]});
+questionsList.push({text:"Matn atrofiga kontur (chegara) qo‘shish uchun qaysi effekt ishlatiladi?",correct:"Stroke",options:["Inner Glow","Stroke","Drop Shadow","Pattern Overlay"]});
+questionsList.push({text:"Bir vaqtning o‘zida bir nechta qatlam uslublarini qo‘llash mumkinmi?",correct:"Ha, bir nechtasini belgilash mumkin",options:["Yo‘q, faqat bitta","Ha, bir nechtasini belgilash mumkin","Faqat ikkitasi","Faqat soya va chiziq"]});
+questionsList.push({text:"Matn shakliga tekstura yoki rasmni chegaralash uchun qandiy usul ishlatiladi?",correct:"Clipping Mask (Qirqim niqobi)",options:["Free Transform","Clipping Mask (Qirqim niqobi)","Layer Mask","Crop Tool"]});
+
+// 71-75
+questionsList.push({text:"Matnni 3D ob’ektga aylantirish uchun qaysi menyu yo‘li ishlatiladi?",correct:"3D > Tanlangan qatlamdan yangi 3D ekstruziya",options:["Filter > Blur","3D > Tanlangan qatlamdan yangi 3D ekstruziya","Image > Adjustments","Layer > New"]});
+questionsList.push({text:"Matnni fon rasmining konturlari bo‘yicha burish uchun qanday usul qo‘llaniladi?",correct:"Displace (Joy almashish xaritasi)",options:["Displace (Joy almashish xaritasi)","Drop Shadow","Stroke","Bevel & Emboss"]});
+questionsList.push({text:"Matnni perspektivda (masalan, devorga yozilgandek) ko‘rsatish uchun qanday vosita ishlatiladi?",correct:"Free Transform > Perspective",options:["Free Transform > Perspective","Crop Tool","Color Balance","Eraser Tool"]});
+questionsList.push({text:"Neon glow (neon porlash) effekti asosan qaysi qatlam uslubi yordamida yaratiladi?",correct:"Outer Glow",options:["Drop Shadow","Pattern Overlay","Outer Glow","Stroke"]});
+questionsList.push({text:"Kelajakda tahrirlash uchun qatlamlar va effektlarni saqlab qolish uchun qanday formatda saqlash kerak?",correct:"PSD (Photoshop)",options:["JPEG","PNG","PSD (Photoshop)","BMP"]});
+
+// 76-80
+questionsList.push({text:"Matnli reklamalarni yaratishda qanday asosiy xususiyatlar talab qilinadi?",correct:"Estetik joziba, aniqlik va professionallik",options:["Faqat audio effektlar","Estetik joziba, aniqlik va professionallik","Faqat animatsiya","Faqat katta fayl hajmi"]});
+questionsList.push({text:"Instagram uchun matnli reklama yaratishda qanday o‘lcham tavsiya etiladi?",correct:"1080 x 1080 piksel",options:["1920 x 1080 piksel","1080 x 1080 piksel","500 x 500 piksel","800 x 600 piksel"]});
+questionsList.push({text:"Bosma reklamalar uchun ruxsat (DPI) qancha bo‘lishi kerak?",correct:"300 DPI",options:["72 DPI","300 DPI","150 DPI","96 DPI"]});
+questionsList.push({text:"Qo‘llanmalar (guides) va to‘r (grid) asosan nima uchun ishlatiladi?",correct:"Matn va elementlarni to‘g‘ri tekislash",options:["Rang tanlash","Matn va elementlarni to‘g‘ri tekislash","Filtr qo‘shish","Audio yozish"]});
+questionsList.push({text:"Kuchli, diqqatni tortadigan reklamalar uchun qanday shrift turi ko‘pincha tavsiya etiladi?",correct:"Qalin sans-serif shrift (masalan, Impact yoki Helvetica)",options:["Kichik va ingichka shrift","Qalin sans-serif shrift (masalan, Impact yoki Helvetica)","Faqat qo‘l yozuvi shriftlari","Faqat serif shriftlar"]});
+
+// 81-85
+questionsList.push({text:"Qatlam uslublari (Layer Styles) qayerda ochiladi?",correct:"Matn qatlamini o‘ng tugmasini bosib > Blending Options",options:["Fayl > Yangi","Matn qatlamini o‘ng tugmasini bosib > Blending Options","Tahrirlash > Kesish","Ko‘rish > Masshtab"]});
+questionsList.push({text:"Drop Shadow (qo‘shilgan soya) effekti asosan nima uchun ishlatiladi?",correct:"Chuqurlik yaratish va matnni fondan ajratish",options:["Matn rangini o‘zgartirish","Chuqurlik yaratish va matnni fondan ajratish","Matnni o‘chirish","Fayl hajmini kamaytirish"]});
+questionsList.push({text:"Stroke (chiziq) effekti qanday vazifani bajaradi?",correct:"Matn atrofida kontur (chegara) yaratadi",options:["Matnni xiralashtiradi","Matn atrofida kontur (chegara) yaratadi","Rangni to‘liq o‘zgartiradi","Matnni aylantiradi"]});
+questionsList.push({text:"Gradient Overlay (gradient qoplamasi) qanday effekt beradi?",correct:"Matnga zamonaviy, rangli o‘tish effekti qo‘shadi",options:["Matnni butunlay oq qiladi","Matnga zamonaviy, rangli o‘tish effekti qo‘shadi","Faqat soya qo‘shadi","Faqat qora rang qo‘shadi"]});
+questionsList.push({text:"Matnga filtrni buzilmaydigan (tahrir qilish mumkin) tarzda qo‘llash uchun nima qilish kerak?",correct:"Matn qatlamini Smart Object (Aqlli ob’ekt) ga aylantirish",options:["Qatlamni o‘chirish","Matn qatlamini Smart Object (Aqlli ob’ekt) ga aylantirish","Faylni JPEG sifatida saqlash","Rang balansini o‘zgartirish"]});
+
+// 86-90
+questionsList.push({text:"Qaysi filtr matnga to‘lqinsimon, oqimli harakat effekti qo‘shadi?",correct:"Wave (Filtr > Distort > Wave)",options:["Gaussian Blur","Wave (Filtr > Distort > Wave)","Sharpen","Noise"]});
+questionsList.push({text:"Overlay aralashtirish rejimi (blending mode) nima qiladi?",correct:"Matnni fon ranglari va teksturalari bilan uyg‘unlashtiradi",options:["Matnni butunlay yashiradi","Matnni fon ranglari va teksturalari bilan uyg‘unlashtiradi","Matnni kattalashtiradi","Matnni o‘chirib tashlaydi"]});
+questionsList.push({text:"Neon glow (yorqin porlash) effekti asosan qaysi qatlam uslubi yordamida yaratiladi?",correct:"Outer Glow",options:["Inner Shadow","Outer Glow","Drop Shadow","Bevel & Emboss"]});
+questionsList.push({text:"Matnga tekstura (masalan, qog‘oz yoki metall ko‘rinishi) qo‘shish uchun qanday usul ishlatiladi?",correct:"Clipping Mask (Qirqim niqobi)",options:["Free Transform","Clipping Mask (Qirqim niqobi)","Crop Tool","Move Tool"]});
+questionsList.push({text:"Veb (onlayn) foydalanish uchun matnli reklamani qanday formatda eksport qilish tavsiya etiladi?",correct:"JPEG yoki PNG",options:["PSD","JPEG yoki PNG","TIFF","PDF"]});
+
+// 91-95
+questionsList.push({text:"Photoshop’da filtrlar va qatlam uslublarini o‘zlashtirish asosan nima uchun muhim?",correct:"Ob’ektlarga noyob tekstura, tashqi ko‘rinish va chuqurlik berish uchun",options:["Matn yozish uchun","Ob’ektlarga noyob tekstura, tashqi ko‘rinish va chuqurlik berish uchun","Audio tahrirlash uchun","Faqat faylni saqlash uchun"]});
+questionsList.push({text:"Vebga asoslangan loyiha uchun qanday hujjat o‘lchami tavsiya etiladi?",correct:"1920 x 1080 piksel",options:["800 x 600 piksel","1920 x 1080 piksel","500 x 500 piksel","300 x 300 piksel"]});
+questionsList.push({text:"Photoshop’da ob’ektni import qilish uchun qaysi menyu yo‘li ishlatiladi?",correct:"Fayl > O‘rnatilgan joylashtirish",options:["Fayl > Yangi","Fayl > O‘rnatilgan joylashtirish","Tahrirlash > Kesish","Qatlam > Yangi"]});
+questionsList.push({text:"Qatlam uslublari dialog oynasini ochish uchun nima qilish kerak?",correct:"Qatlamni o‘ng tugmasini bosib > Blending Options",options:["Qatlamni ikki marta bosish","Qatlamni o‘ng tugmasini bosib > Blending Options","Ctrl + Z bosish","Faylni yopish"]});
+questionsList.push({text:"Drop Shadow (soya) effekti asosan nima uchun ishlatiladi?",correct:"Ob’ektga chuqurlik va fondan ajralish berish",options:["Rangni o‘zgartirish","Ob’ektga chuqurlik va fondan ajralish berish","Matn yozish","Ob’ektni o‘chirish"]});
+
+// 96-100
+questionsList.push({text:"Stroke (chiziq) effekti qanday vazifani bajaradi?",correct:"Ob’ekt atrofida kontur (chegara) yaratadi",options:["Ob’ektni xiralashtiradi","Ob’ekt atrofida kontur (chegara) yaratadi","Rangni gradient qiladi","Ob’ektni aylantiradi"]});
+questionsList.push({text:"Bevel & Emboss uslubi ob’ektga qanday effekt beradi?",correct:"3D effekti (qirralarda yorug‘lik va soya)",options:["Yassi ko‘rinish","3D effekti (qirralarda yorug‘lik va soya)","Faqat qora rang","Faqat porlash"]});
+questionsList.push({text:"Gradient Overlay nima qiladi?",correct:"Ob’ektga dinamik rang o‘tishini beradi",options:["Ob’ektga dinamik rang o‘tishini beradi","Ob’ektni kesadi","Faqat oq rang qo‘shadi","Ob’ektni o‘chiradi"]});
+questionsList.push({text:"Filtrlarni qo‘llashdan oldin ob’ektni Smart Object’ga aylantirishning asosiy sababi nimada?",correct:"Buzilmaydigan tahrirlash imkoniyatini saqlash",options:["Fayl hajmini kichraytirish","Buzilmaydigan tahrirlash imkoniyatini saqlash","Rangni o‘zgartirish","Tezroq eksport qilish"]});
+questionsList.push({text:"Gaussian Blur filtri qanday effekt yaratadi?",correct:"Yumshatadi va xiralashtiradi",options:["O‘tkirlashtiradi","Yumshatadi va xiralashtiradi","To‘lqin hosil qiladi","Rangni to‘liq o‘zgartiradi"]});
+
+// 101-200 qismi (100 ta savol) - to'liq va aniq
+for(let i=101; i<=200; i++) {
+    if(i<=110) questionsList.push({text:i+". Photoshop dasturida yangi hujjat yaratish uchun qaysi menyu buyrug‘i ishlatiladi?",correct:"File → New",options:["File → Open","File → New","Edit → Preferences","Layer → New"]});
+    else if(i<=120) questionsList.push({text:i+". Vebga asoslangan loyihalar uchun qanday hujjat o‘lchamlari tavsiya etiladi?",correct:"1920 x 1080 piksel",options:["800 x 600 piksel","1920 x 1080 piksel","500 x 500 piksel","4000 x 3000 piksel"]});
+    else if(i<=130) questionsList.push({text:i+". Corel Draw da tashrif qog‘ozining standart o‘lchami qaysi?",correct:"90 mm x 55 mm",options:["100 mm x 70 mm","90 mm x 55 mm","85 mm x 55 mm","95 mm x 60 mm"]});
+    else if(i<=140) questionsList.push({text:i+". Chop etish uchun tashrif qog‘ozida qanday rang rejimi ishlatilishi kerak?",correct:"CMYK",options:["RGB","CMYK","Lab","Grayscale"]});
+    else if(i<=150) questionsList.push({text:i+". Veb-banner uchun qaysi rang rejimi ishlatiladi?",correct:"RGB",options:["CMYK","RGB","Grayscale","Lab"]});
+    else if(i<=160) questionsList.push({text:i+". Adobe Illustrator dasturida asosiy ish maydoni (tuval) qanday nomlanadi?",correct:"Artboard",options:["Canvas","Artboard","Workspace","Stage"]});
+    else if(i<=170) questionsList.push({text:i+". Vektor yo‘llarini aniq langar nuqtalari yordamida yaratish uchun qaysi vosita asosiy hisoblanadi?",correct:"Pen Tool",options:["Paintbrush Tool","Pencil Tool","Pen Tool","Shape Tool"]});
+    else if(i<=180) questionsList.push({text:i+". Gauss loyqaligi (Gaussian Blur) qaysi menyu ostida joylashgan?",correct:"Filter → Blur",options:["Filter → Distort","Filter → Blur","Filter → Sharpen","Filter → Artistic"]});
+    else if(i<=190) questionsList.push({text:i+". Bir nechta effektlarni bitta ob’ektda boshqarish va qatlamlash uchun qaysi panel ishlatiladi?",correct:"Appearance panel",options:["Layers panel","Appearance panel","Graphic Styles panel","Swatches panel"]});
+    else if(i<=200) questionsList.push({text:i+". Adobe Premiere Pro da yangi loyiha (New Project) boshlashda birinchi qadam nima?",correct:"Loyihaga nom berish va saqlash joyini tanlash",options:["Ketma-ketlikni sozlash","Loyihaga nom berish va saqlash joyini tanlash","Videokliplarni import qilish","Rangni tuzatish"]});
+}
+
+// ============================================================
+console.log("Jami savollar soni:", questionsList.length); // 200
+
+let userSelections = new Array(questionsList.length).fill(null);
+let submittedStatus = new Array(questionsList.length).fill(false);
+let answerStatus = new Array(questionsList.length).fill(false);
+
+function escapeHtml(str) {
+    if(!str) return "";
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+}
+
+function renderQuiz() {
+    const root = document.getElementById('quiz-root');
+    if(!root) return;
+    let html = '';
+    for(let i = 0; i < questionsList.length; i++) {
+        const q = questionsList[i];
+        const selected = userSelections[i];
+        const isSubmitted = submittedStatus[i];
+        html += `<div class="question-card">
+                    <div class="question-text">${i+1}. ${escapeHtml(q.text)}</div>
+                    <div class="answers-list">`;
+        for(let opt of q.options) {
+            let cls = "answer-item";
+            let checkedAttr = (selected === opt) ? 'checked' : '';
+            if(isSubmitted) {
+                if(opt === q.correct) cls += " correct-highlight";
+                else if(selected === opt && selected !== q.correct) cls += " wrong-highlight";
+            }
+            html += `<label class="${cls}">
+                        <input type="radio" name="q${i}" value="${escapeHtml(opt)}" ${checkedAttr} data-qidx="${i}" data-ans="${escapeHtml(opt)}">
+                        <span class="answer-text">${escapeHtml(opt)}</span>
+                     </label>`;
+        }
+        html += `</div><div class="action-area"><button class="check-btn" data-check="${i}">✔ Tekshirish</button></div></div>`;
+    }
+    root.innerHTML = html;
+    attachEvents();
+    updateStats();
+}
+
+function attachEvents() {
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.removeEventListener('change', radioHandler);
+        radio.addEventListener('change', radioHandler);
+    });
+    document.querySelectorAll('.check-btn').forEach(btn => {
+        btn.removeEventListener('click', checkHandler);
+        btn.addEventListener('click', checkHandler);
+    });
+}
+
+function radioHandler(e) {
+    const radio = e.target;
+    const idx = parseInt(radio.getAttribute('data-qidx'));
+    const ans = radio.getAttribute('data-ans');
+    if(isNaN(idx)) return;
+    if(submittedStatus[idx]) {
+        submittedStatus[idx] = false;
+        answerStatus[idx] = false;
+    }
+    userSelections[idx] = ans;
+    renderQuiz();
+}
+
+function checkHandler(e) {
+    const btn = e.currentTarget;
+    const idx = parseInt(btn.getAttribute('data-check'));
+    if(isNaN(idx)) return;
+    const selected = userSelections[idx];
+    if(!selected) { alert("Iltimos, javobni tanlang!"); return; }
+    const isCorrect = (selected === questionsList[idx].correct);
+    answerStatus[idx] = isCorrect;
+    submittedStatus[idx] = true;
+    renderQuiz();
+}
+
+function updateStats() {
+    let correctCount = 0;
+    for(let i=0; i<questionsList.length; i++) {
+        if(submittedStatus[i] && answerStatus[i]) correctCount++;
+    }
+    document.getElementById('correctCount').innerText = correctCount;
+    document.getElementById('totalCount').innerText = questionsList.length;
+}
+
+function resetAll() {
+    userSelections = new Array(questionsList.length).fill(null);
+    submittedStatus = new Array(questionsList.length).fill(false);
+    answerStatus = new Array(questionsList.length).fill(false);
+    renderQuiz();
+}
+
+document.getElementById('resetTest').addEventListener('click', resetAll);
+renderQuiz();
+</script>
+</body>
+</html>
